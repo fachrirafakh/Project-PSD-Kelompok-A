@@ -178,6 +178,31 @@ print("\nJumlah baris duplikat:", df.duplicated().sum())
 
 print("\nDistribusi kelas:")
 print(df["Class"].value_counts(dropna=False))
+#Variabel numerik yang akan dilakukan imputasi
+numeric_cols = [
+    "Major_Axis_Length", "Minor_Axis_Length", "Eccentricity",
+    "Equiv_Diameter", "Extent", "Solidity","Compactness"
+]
+
+#Mengubah tipe data menjadi numerik
+for col in numeric_cols:
+  df[col] = pd.to_numeric(df[col], errors="coerce")
+
+#Imputasi missing value menggunakan median
+for col in numeric_cols:
+  df[col] = df[col].fillna(df[col].median())
+from pandas.core.arrays import categorical
+#Variabel kategorik yang akan dilakukan imputasi
+categorical_cols = ["Class"]
+
+#Imputasi missing calue variabel kategorik menggunakan modus
+for col in categorical_cols:
+  df[col] = df[col].fillna(df[col].mode()[0])
+#Mengecek kembali jumlah missing value setelah prosess cleaning
+missing_after = df.isna().sum().sort_values(ascending=False)
+print("Jumlah missing value setelah cleaning:")
+display(missing_after[missing_after > 0])
+
 ## 5. Penentuan Objek Data
 #Penentuan Sampel/Observasi
 FITUR_AWAL = ['Major_Axis_Length', 'Minor_Axis_Length', 'Equiv_Diameter',
@@ -366,6 +391,30 @@ X_test_std  = pd.DataFrame(scaler.transform(X_test_tr),
 display(X_train_std.agg(['mean', 'std']).T.round(4))
 
 ## 7. Penentuan Label Data
+# Memeriksa distribusi kelas awal dan memastikan tidak ada nilai yang hilang (missing values)
+print("Distribusi kelas awal pada variabel target:")
+print(df['Class'].value_counts(dropna=False))
+print("\nJumlah nilai target yang hilang (NaN):", df['Class'].isnull().sum())
+# Menetapkan nama kelas sesuai dataset (contoh: Çerçevelik sebagai negatif, Ürgüp Sivrisi sebagai positif)
+kelas_negatif_nama = 'Çerçevelik'
+kelas_positif_nama = 'Ürgüp Sivrisi'
+
+# Melakukan pengkodean label (Label Encoding) ke bentuk numerik 0 dan 1
+label_mapping = {
+    kelas_negatif_nama: 0,
+    kelas_positif_nama: 1
+}
+
+df['target_encoded'] = df['Class'].map(label_mapping)
+# Memeriksa konsistensi label setelah pengkodean
+print("\nDistribusi kelas setelah pengkodean (0 dan 1):")
+print(df['target_encoded'].value_counts())
+print("Jumlah nilai NaN setelah pengkodean:", df['target_encoded'].isnull().sum())
+# Memisahkan Fitur (X) dan Target (y)
+y = df['target_encoded']
+X = df[fitur_terpilih]
+print(y.head())
+print(X.head())
 
 ## 8. Pemodelan Data
 # Melakukan encoding pada label target kelas
