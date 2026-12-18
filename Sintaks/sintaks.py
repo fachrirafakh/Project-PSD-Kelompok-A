@@ -167,7 +167,17 @@ print(f"Anomali Rasio di luar [0, 1]: {len(invalid_ratio)} baris")
 print(f"Anomali Dimensi <= 0: {len(invalid_non_positive)} baris")
 
 ## 4. Pembersihan Data
+df.info()
+print("\nStatistik deskriptif:")
+display(df.describe().T)
 
+print("\nMissing value per kolom:")
+print(df.isna().sum())
+
+print("\nJumlah baris duplikat:", df.duplicated().sum())
+
+print("\nDistribusi kelas:")
+print(df["Class"].value_counts(dropna=False))
 ## 5. Penentuan Objek Data
 #Penentuan Sampel/Observasi
 FITUR_AWAL = ['Major_Axis_Length', 'Minor_Axis_Length', 'Equiv_Diameter',
